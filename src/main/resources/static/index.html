@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A Java Naive Bayes headline prediction demo.">
+    <title>Fake News Checker</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav container" aria-label="Main navigation">
+            <button class="brand" data-page="home" aria-label="Go to home">
+                <span class="brand-mark">F</span>
+                <span>Fake News Checker</span>
+            </button>
+            <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="nav-links" id="nav-links">
+                <button class="nav-link active" data-page="home">Home</button>
+                <button class="nav-link" data-page="check">Check News</button>
+                <button class="nav-link" data-page="history">History</button>
+                <button class="nav-link" data-page="about">About</button>
+                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">
+                    <span id="theme-icon">☾</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page active" id="home-page">
+            <div class="hero container">
+                <div class="hero-copy">
+                    <span class="eyebrow">Java + Naive Bayes</span>
+                    <h1>Check a headline.<br><span>Understand the prediction.</span></h1>
+                    <p>A learning-focused tool that compares a headline with patterns learned from labelled news data.</p>
+                    <div class="hero-actions">
+                        <button class="button primary" data-page="check">Check a headline</button>
+                        <button class="button secondary" data-page="about">How it works</button>
+                    </div>
+                    <p class="prediction-note">Predictions are not fact checks. Always verify important claims with reliable sources.</p>
+                </div>
+                <div class="hero-panel" aria-label="Prediction example">
+                    <div class="panel-top">
+                        <span class="status-dot"></span>
+                        <span>Prediction result</span>
+                    </div>
+                    <p class="example-headline">“Example headline goes here”</p>
+                    <div class="example-result">
+                        <span>Likely Real</span>
+                        <strong>Example</strong>
+                    </div>
+                    <p class="panel-note">The result card below shows the model's confidence for your headline.</p>
+                </div>
+            </div>
+            <div class="container feature-grid">
+                <article><span>01</span><h2>Clean text</h2><p>Headlines are converted to lowercase and punctuation is removed.</p></article>
+                <article><span>02</span><h2>Train and test</h2><p>The dataset is shuffled, with 80% used for training and 20% for testing.</p></article>
+                <article><span>03</span><h2>Save history</h2><p>Each successful check is stored in a local file-based H2 database.</p></article>
+            </div>
+        </section>
+
+        <section class="page" id="check-page">
+            <div class="container narrow">
+                <div class="section-heading">
+                    <span class="eyebrow">Check News</span>
+                    <h1>Analyze a headline</h1>
+                    <p>Enter a headline and receive a label with a confidence score.</p>
+                </div>
+                <form id="prediction-form" class="check-card">
+                    <label for="headline">News headline</label>
+                    <textarea id="headline" name="headline" rows="4" maxlength="500"
+                              placeholder="Paste a news headline..." required></textarea>
+                    <div class="form-footer">
+                        <span id="character-count">0 / 500</span>
+                        <button class="button primary" type="submit" id="check-button">
+                            <span class="button-label">Check headline</span>
+                            <span class="spinner hidden" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </form>
+                <div id="form-message" class="message hidden" role="alert"></div>
+                <article id="result-card" class="result-card hidden" aria-live="polite">
+                    <div>
+                        <span class="result-label">Prediction</span>
+                        <h2 id="result-title"></h2>
+                    </div>
+                    <div class="confidence">
+                        <span>Confidence</span>
+                        <strong id="result-confidence"></strong>
+                    </div>
+                    <p>This is a model prediction, not a fact check. Verify important claims with reliable sources.</p>
+                </article>
+                <div class="metrics-card">
+                    <div>
+                        <span>Test-set accuracy</span>
+                        <strong id="accuracy">—</strong>
+                    </div>
+                    <div>
+                        <span>Precision</span>
+                        <strong id="precision">—</strong>
+                    </div>
+                    <div>
+                        <span>Recall</span>
+                        <strong id="recall">—</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="page" id="history-page">
+            <div class="container">
+                <div class="section-heading">
+                    <span class="eyebrow">History</span>
+                    <h1>Recent checks</h1>
+                    <p>The latest 10 successful predictions saved in the local database.</p>
+                </div>
+                <div id="history-message" class="message hidden" role="alert"></div>
+                <div class="history-card">
+                    <div class="history-toolbar">
+                        <span id="history-count">0 checks</span>
+                        <button class="button secondary small" id="refresh-history">Refresh</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Headline</th><th>Prediction</th><th>Confidence</th><th>Date</th></tr></thead>
+                            <tbody id="history-body">
+                                <tr><td colspan="4" class="empty-row">No history loaded yet.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="page" id="about-page">
+            <div class="container narrow">
+                <div class="section-heading">
+                    <span class="eyebrow">About</span>
+                    <h1>How this project works</h1>
+                    <p>A simple Java machine-learning project built for learning.</p>
+                </div>
+                <div class="about-grid">
+                    <article><h2>Naive Bayes</h2><p>The classifier learns which words appear more often in fake or real headlines. It uses Bayes' rule and Laplace smoothing.</p></article>
+                    <article><h2>Dataset split</h2><p>The data is shuffled with a fixed random seed, then split into 80% training and 20% testing.</p></article>
+                    <article><h2>Confidence</h2><p>Confidence is a probability estimate from the model's two class scores. It does not prove that a headline is true or false.</p></article>
+                    <article><h2>Limitations</h2><p>Headlines alone may not provide enough context. The model can learn bias from its dataset and should not be used as a fact-checking service.</p></article>
+                </div>
+                <div class="warning-card">
+                    <h2>Important limitation</h2>
+                    <p>This application provides a prediction, not a fact check. Always verify important claims with reputable sources and original reporting.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <span>Fake News Checker</span>
+            <span>Java 17 · Spring Boot · Naive Bayes</span>
+        </div>
+    </footer>
+    <script src="/js/app.js"></script>
+</body>
+</html>
